@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 478" width="1120" height="478" role="img" aria-label="作答与批改流程示意">
+<rect width="1120" height="478" rx="24" fill="#ebeefa"/>
+<g font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif" font-size="20" fill="#182038">
+<g transform="translate(24 22)">
+<rect width="528" height="434" rx="19" fill="white"/>
+<text x="30" y="46" font-weight="700" font-size="24">随堂练习</text>
+<text x="496" text-anchor="end" y="45" fill="#535f77">已答  3 / 3</text>
+<rect x="30" y="68" width="468" height="6" rx="3" fill="#ebeefa"/><rect x="30" y="68" width="468" height="6" rx="3" fill="#7363dc"/>
+</g><g transform="translate(568 22)">
+<rect width="528" height="434" rx="19" fill="white"/>
+<text x="30" y="46" font-weight="700" font-size="24">批改报告</text>
+<text x="496" text-anchor="end" y="45" fill="#535f77">整题正确  2 / 3</text>
+<rect x="30" y="68" width="468" height="6" rx="3" fill="#ebeefa"/><rect x="30" y="68" width="312" height="6" rx="3" fill="#7363dc"/>
+</g>
+<g transform="translate(54 22)">
+<text y="113" fill="#24735e" font-size="18">已恢复上次进度</text><text x="380" y="113" font-size="18">重新作答</text>
+<text y="172" font-weight="600">2. 下列属于光的三原色的有 <tspan fill="#09654e">（ AC ）</tspan></text>
+<g transform="translate(0 198)"><rect width="226" height="52" fill="#d9f7ed" rx="10"/><text x="17" y="33" fill="#095f4c">A　红光　　 ✓</text></g><g transform="translate(240 198)"><rect width="226" height="52" fill="#f4f6fa" rx="10"/><text x="17" y="33" fill="#35415b">B　绿光</text></g><g transform="translate(0 262)"><rect width="226" height="52" fill="#d9f7ed" rx="10"/><text x="17" y="33" fill="#095f4c">C　蓝光　　 ✓</text></g><g transform="translate(240 262)"><rect width="226" height="52" fill="#f4f6fa" rx="10"/><text x="17" y="33" fill="#35415b">D　黄光</text></g>
+<text x="15" y="389">查看全卷</text><rect x="276" y="354" width="192" height="54" rx="13" fill="#126851"/><text x="372" y="389" text-anchor="middle" fill="white">填入输入框</text>
+</g>
+<g transform="translate(598 22)">
+<rect y="96" width="120" height="42" rx="10" fill="#126851"/><text y="124" x="60" text-anchor="middle" fill="white">待复习 1</text>
+<text x="142" y="124" font-size="18">单选 1/1　 多选 0/1　 填空 1/1</text>
+<text y="184" font-weight="600">2. 下列属于光的三原色的有（　）。</text>
+<text y="230" fill="#ac344c">多选 · 部分正确</text>
+<text y="269" fill="#ac344c">作答　AC</text>
+<text y="308" fill="#09654e">参考　ABC · 红光、绿光、蓝光</text>
+<path d="M0 334H468" stroke="#dce2ee"/>
+<text y="371" fill="#46526a">漏选了 B。屏幕用红、绿、蓝三种光混合</text>
+<text y="402" fill="#46526a">出不同颜色。</text>
+</g></g></svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="416" viewBox="0 0 1200 416" role="img" aria-labelledby="title">
+<title id="title">Quiz Draft for ChatGPT Desktop and Codex. Answer in chat, review your draft, send when ready.</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2="0.7"><stop stop-color="#10172c"/><stop offset="1" stop-color="#262158"/></linearGradient>
+ <linearGradient id="ink"><stop stop-color="#62ebc6"/><stop offset="1" stop-color="#a3c0ff"/></linearGradient>
+ <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#c4bfff" opacity=".22"/></pattern>
+</defs>
+<rect width="1200" height="416" rx="26" fill="url(#bg)"/>
+<path fill="url(#dots)" d="M575 0h625v416H575z"/>
+<g font-family="Inter,Segoe UI,Arial,sans-serif" fill="#fff">
+<g transform="translate(64 70)" fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-width="5"><path d="M9 0Q-6 18 9 36M47 0Q62 18 47 36M17 18l8 8L40 9"/></g>
+<text x="139" y="96" fill="#c8ceeb" font-size="20" letter-spacing="1.4">ChatGPT Desktop  /  Codex</text>
+<text x="58" y="213" font-size="92" font-weight="700" letter-spacing="-4">Quiz <tspan fill="url(#ink)">Draft</tspan></text>
+<text x="65" y="277" font-size="28" fill="#f1f3ff">Answer in chat. Send when ready.</text>
+<text x="66" y="353" font-size="19" fill="#aeb7d9" letter-spacing="3">PRACTICE   /   REVIEW   /   RETRY</text>
+<g transform="translate(646 46)">
+<rect width="480" height="314" rx="25" transform="rotate(5 240 157)" fill="#8276ef"/>
+<rect width="480" height="314" rx="25" fill="#fafbff"/>
+<g fill="#17203d">
+<text x="34" y="48" font-size="17" font-weight="700" fill="#564ac0" letter-spacing="2">QUICK QUIZ</text>
+<text x="394" y="48" font-size="18">2 / 3</text>
+<rect x="34" y="69" width="412" height="7" rx="3" fill="#e3e6f5"/>
+<rect x="34" y="69" width="275" height="7" rx="3" fill="#7865e5"/>
+<text x="34" y="125" font-size="24" font-weight="600">Which numbers are prime?</text>
+<g transform="translate(34 150)"><rect width="92" height="58" rx="13" fill="#c6f6e8" stroke="#35b995"/><text x="46" text-anchor="middle" y="37" font-size="22">✓  2</text></g>
+<g transform="translate(140 150)"><rect width="92" height="58" rx="13" fill="#eff0f7" stroke="#dde1ef"/><text x="46" text-anchor="middle" y="37" font-size="22">4</text></g>
+<g transform="translate(246 150)"><rect width="92" height="58" rx="13" fill="#c6f6e8" stroke="#35b995"/><text x="46" text-anchor="middle" y="37" font-size="22">✓  5</text></g>
+<g transform="translate(352 150)"><rect width="92" height="58" rx="13" fill="#eff0f7" stroke="#dde1ef"/><text x="46" text-anchor="middle" y="37" font-size="22">9</text></g>
+<text x="34" y="269" fill="#56617a" font-size="20">1. B　 2. AC</text>
+<rect x="238" y="234" width="208" height="54" rx="14" fill="#242052"/>
+<text x="342" text-anchor="middle" y="268" font-size="20" fill="white">Fill draft  →</text>
+</g></g></g></svg>

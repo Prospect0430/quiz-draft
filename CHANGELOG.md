@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
+- Resume answers, bookmarks and page number per quiz when local storage is available. Confirm before clearing a card.
+- Review model-supplied grades by question type, jump to flagged results and export a plain-text report.
+- Add bilingual documentation, workflow diagrams and a dependency-free smoke test.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

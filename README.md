@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="quiz-draft — interactive quizzes for ChatGPT Desktop and Codex" width="100%">
+  <img src="assets/quiz-flow.svg" alt="quiz-draft — interactive quizzes for ChatGPT Desktop and Codex" width="100%">
 </p>
 
 # quiz-draft · 随堂点答
@@ -22,7 +22,13 @@
 
 DeepSeek Harness 原生版本见另一仓库：[dsh-quiz-draft](https://github.com/Prospect0430/dsh-quiz-draft)。
 
-## 界面预览
+## 从作答到复习
+
+![随堂点答作答和批改示意图](assets/review-flow.svg)
+
+*1.2.0 功能示意图。你主动发送后，助手调用 `grade_quiz` 提供批改结果。点「待复习」或某个题型，再点题号跳到解析。正确率按整题计算，部分正确、未答和待确认都归入待复习。支持导出 TXT，宿主限制下载时可复制报告。*
+
+### 旧版实测截图（1.1.0）
 
 <p align="center">
   <img src="assets/screenshots/choice.png" alt="随堂点答题卡：单选、多选与判断题的作答界面" width="52%">
@@ -33,12 +39,14 @@ DeepSeek Harness 原生版本见另一仓库：[dsh-quiz-draft](https://github.c
 
 ## 功能特性
 
+- **断点续答**：题卡按独立试卷编号把选择、填空、书签和页码保存在本机。回到同一张卡且宿主保留本地存储时，自动恢复。点「重新作答」并确认可清空本卷记录，聊天输入框保持不变。存储被禁用或清理后可能无法恢复，不跨设备同步。共用电脑请在使用后清空题卡。
+
 - **出题**：调用 `show_quiz` 生成一份试卷，包含标题、可选阅读材料和 1–100 道题。支持单选、多选、判断、单空填空和多空填空，可混合编排并保留题号。
 - **作答**：题干中的括号可点击选答；选择题再次点击可取消，多选题可同时选择多项；填空题按空位数量生成独立输入框，可直接输入文字。判断题选项为「对」「错」。
 - **查看全卷**：显示题号、作答状态与输入框内容预览，可点击题号跳转到指定题目并展开该题的快捷选择条。
 - **草稿回填**：点击「填入输入框」后，将作答汇总为简短答案写入当前输入框草稿，例如 `1.B 2.- 3.C 4.-`；未作答题目标记为 `-`，填空题写作 `5.「答案1」/「答案2」`。该操作只写入草稿，不发送消息。
 - **批改**：答案由用户自行发送；助手收到后按题号核对。选择题忽略大小写与字母顺序，判断题兼容常见的对/错写法，填空题逐空核对并接受合理的等义表述。默认先给出对题数、总题数、未答题号，再针对错误说清原因与改法；多个空逐空反馈。
-- **数据与隐私**：本地 `stdio` MCP 服务，无第三方运行时依赖；服务不发起网络请求、不写入文件、不包含遥测，也不保存用户答案。插件不携带预置题目或标准答案。
+- **数据与隐私**：本地 `stdio` MCP 服务，无第三方运行时依赖；服务不发起网络请求、不写入文件、不包含遥测，服务端不保存答案，题卡在客户端本地保存进度。插件不携带预置题目或标准答案。
 
 ## 兼容性
 
@@ -53,6 +61,8 @@ DeepSeek Harness 用户请使用原生插件版：[dsh-quiz-draft](https://githu
 需要 Node.js（建议 `22.13` 及以上，无第三方依赖）。
 
 在支持本地插件和 MCP Apps 的 ChatGPT 桌面客户端或 Codex 环境中加载本仓库目录，或安装 [GitHub Releases](https://github.com/Prospect0430/quiz-draft/releases/latest) 中的 `quiz-draft-1.1.0.zip`。
+
+上面的发布包为旧版。体验 1.2.0 请加载本仓库源码目录。
 
 如需在本地启动并检查 MCP 服务：
 
@@ -88,9 +98,9 @@ node server/index.mjs
 | `.codex-plugin/plugin.json` | Codex 插件入口，声明 skills 与 MCP 服务 |
 | `.mcp.json` / `mcp.json` | 本地 `quiz_draft` MCP 服务配置 |
 | `skills/in-chat-quiz/` | 随堂点答技能说明（`SKILL.md`）与界面配置（`agents/openai.yaml`） |
-| `server/index.mjs` | 本地 MCP 服务，注册 `show_quiz`，校验并规范化试卷，提供 MCP Apps 资源 |
+| `server/index.mjs` | 本地 MCP 服务，注册 `show_quiz` 和 `grade_quiz`，校验并规范化试卷，提供 MCP Apps 资源 |
 | `server/app.html` | 交互题卡界面，包含选择、填空、查看全卷与草稿回填 |
-| `assets/` | 封面图 `banner.png`、图标 `icon.png`、`mark.svg` 与 `screenshots/` 实际界面截图 |
+| `assets/` | 封面图 `quiz-flow.svg`、图标 `icon.png`、`mark.svg` 与 `screenshots/` 实际界面截图 |
 | `README.md` / `README.en.md` | 中文与英文说明文档 |
 | `CHANGELOG.md` | 版本变更记录 |
 | `LICENSE` | MIT 许可文本 |
@@ -99,6 +109,7 @@ node server/index.mjs
 
 ```powershell
 node --check server/index.mjs
+node tests/smoke.cjs
 ```
 
 `show_quiz` 入参包含 `title`、可选的 `passage` 和 `questions`。每道题包含 `type`、`stem` 等字段：

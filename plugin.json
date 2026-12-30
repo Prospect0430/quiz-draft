@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "quiz-draft",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "随堂点答：在 ChatGPT 桌面客户端里直接点括号选答或打字填空，支持单选、多选、判断和填空。作答后可按需填入输入框草稿，由你自行发送后再批改。",
   "keywords": [
     "随堂点答",

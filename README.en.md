@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="quiz-draft — interactive quizzes for ChatGPT Desktop and Codex" width="100%">
+  <img src="assets/quiz-flow.svg" alt="quiz-draft — interactive quizzes for ChatGPT Desktop and Codex" width="100%">
 </p>
 
 # quiz-draft · Quiz Draft
@@ -22,7 +22,13 @@ Users can answer single-choice, multiple-choice, true/false, and single- or mult
 
 The native DeepSeek Harness version lives in a separate repository: [dsh-quiz-draft](https://github.com/Prospect0430/dsh-quiz-draft).
 
-## Screenshots
+## From practice to review
+
+![Quiz Draft — answer and review diagram](assets/review-flow.svg)
+
+*Version 1.2.0 illustration. After you send your answers, the assistant grades them. Select a question type or show only items to review, then select a number to jump to its explanation. TXT export depends on host download support.*
+
+### Earlier screenshots (1.1.0)
 
 <p align="center">
   <img src="assets/screenshots/choice.png" alt="Quiz card with single-choice, multiple-choice, and true/false questions" width="52%">
@@ -32,6 +38,8 @@ The native DeepSeek Harness version lives in a separate repository: [dsh-quiz-dr
 <p align="center"><sub>Left: answering view (clickable brackets, options, and quick-choice tray) · Right: full overview with the compact answers filled into the input draft</sub></p>
 
 ## Features
+
+- **Resume a quiz** — The card saves selections, text, bookmarks and page number under a unique quiz ID in local storage. Reopen the same card in the same storage context to resume. Confirm “重新作答” to clear the card without editing the chat composer. If storage is blocked or cleared, progress may be lost. No cross-device sync. Clear the card on shared devices.
 
 - **Quiz generation**: `show_quiz` creates a quiz with a title, an optional passage, and 1–100 questions. It supports single-choice, multiple-choice, true/false, single-blank fill-in, and multi-blank fill-in questions; types can be mixed and original question numbers are preserved.
 - **Answering**: click a bracket in the question stem to choose an option. Clicking again clears the answer, and multiple-choice questions accept several selections. Fill-in questions create one input per blank so text can be typed directly. True/false options are "对" and "错" (True/False).
@@ -62,6 +70,8 @@ node server/index.mjs
 
 This starts a `stdio` MCP server that is normally launched by the host or plugin manifest; it is not intended for ordinary interactive use in a terminal.
 
+The latest release may lag behind the source. Load the repository directory to try 1.2.0.
+
 ## Usage
 
 Ask the assistant, for example:
@@ -90,7 +100,7 @@ After the assistant calls `show_quiz`, the quiz card appears in the conversation
 | `skills/in-chat-quiz/` | Quiz Draft skill instructions (`SKILL.md`) and interface configuration (`agents/openai.yaml`) |
 | `server/index.mjs` | Local MCP server that registers `show_quiz`, validates and normalizes quizzes, and serves the MCP Apps resource |
 | `server/app.html` | Interactive quiz card with choice, fill-in, overview, and draft-filling behavior |
-| `assets/` | Banner `banner.png`, icon `icon.png`, `mark.svg`, and real UI screenshots under `screenshots/` |
+| `assets/` | Banner `quiz-flow.svg`, icon `icon.png`, `mark.svg`, and real UI screenshots under `screenshots/` |
 | `README.md` / `README.en.md` | Chinese and English documentation |
 | `CHANGELOG.md` | Version history |
 | `LICENSE` | MIT license text |
@@ -99,6 +109,7 @@ After the assistant calls `show_quiz`, the quiz card appears in the conversation
 
 ```powershell
 node --check server/index.mjs
+node tests/smoke.cjs
 ```
 
 `show_quiz` takes `title`, an optional `passage`, and `questions`. Each question contains `type`, `stem`, and related fields:

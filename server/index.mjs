@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
 
@@ -5,8 +6,8 @@ import {createInterface} from 'node:readline';
 const app=readFileSync(new URL('./app.html',import.meta.url),'utf8');
 const uri='ui://quiz-draft/answer-v2.html';
 const mimeType='text/html;profile=mcp-app';
-const meta={name:'quiz-draft',version:'1.1.0',title:'随堂点答'};
-const guidance='用户想互动学习、出题或自测时，把题面交给 show_quiz 一次。支持单选、多选、判断、填空，填空每空用（ ）标记。题面不得含答案、提示性解析或隐藏答案。不要重复输出题面。仅在用户主动发送后按原题号批改。填空用「…」表示，多空以 / 分隔。未答位置用 - 表示，不能错位。';
+const meta={name:'quiz-draft',version:'1.2.0',title:'随堂点答'};
+const guidance='用户想互动学习、出题或自测时，把题面交给 show_quiz 一次。支持单选、多选、判断、填空，填空每空用（ ）标记。题面不得含答案、提示性解析或隐藏答案。不要重复输出题面。仅在用户主动发送后调用 grade_quiz 按原题号批改。填空用「…」表示，多空以 / 分隔。未答位置用 - 表示，不能错位。';
 const resource={uri,name:'quiz-draft-sheet',title:'随堂点答',mimeType};
 const noNetwork={connectDomains:[],resourceDomains:[],frameDomains:[]};
 const viewMeta={ui:{availableDisplayModes:['inline'],csp:noNetwork,prefersBorder:false},
@@ -29,6 +30,40 @@ const tool={name:'show_quiz',title:'随堂点答',
   annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false,idempotentHint:true},
   _meta:{ui:{resourceUri:uri},'openai/outputTemplate':uri,'openai/toolInvocation/invoking':'正在排题','openai/toolInvocation/invoked':'试卷已就绪'}
 };
+const outcomes=['正确','错误','部分正确','未答','待确认'];
+const fields={
+  number:{type:'integer',minimum:1,maximum:9999},
+  type:tool.inputSchema.properties.questions.items.properties.type,
+  stem:{type:'string',minLength:1,maxLength:3000},
+  status:{type:'string',enum:outcomes},
+  answer:{type:'string',minLength:1,maxLength:2500},
+  expected:{type:'string',minLength:1,maxLength:2500},
+  explanation:{type:'string',minLength:1,maxLength:2000}
+};
+const grade={name:'grade_quiz',title:'随堂点答 · 批改报告',
+  description:'仅在用户主动提交答案并需要批改时使用。按原题号逐题给出题干、作答、参考答案与解析，未答写 -，无法判定写待确认。多空逐空解释。不要读取本地草稿。',
+  annotations:tool.annotations,
+  _meta:{ui:{resourceUri:uri},'openai/outputTemplate':uri},
+  inputSchema:{type:'object',additionalProperties:false,required:['title','results'],properties:{
+    title:tool.inputSchema.properties.title,
+    results:{type:'array',minItems:1,maxItems:100,items:{type:'object',additionalProperties:false,required:Object.keys(fields),properties:fields}}
+  }}
+};
+function report(input){
+  check(hasKeys(input,['title','results'])&&plain(input.title,80)&&Array.isArray(input.results)&&input.results.length>=1&&input.results.length<=100,'请提供标题与 1–100 条批改结果');
+  const seen=new Set();
+  for(const row of input.results){
+    check(hasKeys(row,Object.keys(fields)),'批改字段无效');
+    for(const [key,spec] of Object.entries(fields)){
+      const v=row[key];
+      check(spec.enum?spec.enum.includes(v):key==='number'?Number.isInteger(v)&&v>=1&&v<=9999&&!seen.has(v):plain(v,spec.maxLength),'请检查批改字段 '+key);
+    }
+    seen.add(row.number);
+  }
+  const total=input.results.length;
+  const correct=input.results.filter(r=>r.status==='正确').length;
+  return {structuredContent:input,content:[{type:'text',text:input.title+' · 整题正确 '+correct+' / '+total}],_meta:{'openai/outputTemplate':uri}};
+}
 function check(ok,message){if(!ok)throw new Error(message)}
 function plain(x,max){return typeof x==='string'&&x.trim().length>0&&x.length<=max}
 function hasKeys(obj,allow){
@@ -96,15 +131,18 @@ function rpc(input){
     case 'initialize':return ok({protocolVersion:legacyVersions.includes(params?.protocolVersion)?params.protocolVersion:legacyVersions[0],capabilities,serverInfo:meta,instructions:guidance});
     case 'server/discover':return ok({supportedVersions:[modernVersion],capabilities,instructions:guidance});
     case 'ping':return ok({});
-    case 'tools/list':return ok({tools:[tool]});
+    case 'tools/list':return ok({tools:[tool,grade]});
     case 'resources/list':return ok({resources:[resource]});
     case 'resources/templates/list':return ok({resourceTemplates:[]});
     case 'resources/read':return [uri,'ui://quiz-draft/answer-v1.html'].includes(params?.uri)?ok({contents:[{uri:params.uri,mimeType,text:app,_meta:viewMeta}]}):err(-32002,'Unknown quiz resource');
     case 'tools/call':{
+      if(params?.name===grade.name){
+        try{return ok(report(params.arguments))}catch(e){return ok({isError:true,content:[{type:'text',text:e.message}]})}
+      }
       if(params?.name!==tool.name)return err(-32602,'Unknown tool');
       try{
         const sheet=quiz(params.arguments);
-        return ok({structuredContent:sheet,content:[{type:'text',text:'已生成《'+sheet.title+'》，共 '+sheet.questions.length+' 题。等用户主动发送答案后再批改。'}],_meta:{'openai/outputTemplate':uri}});
+        return ok({structuredContent:{...sheet,quizId:randomUUID()},content:[{type:'text',text:'已生成《'+sheet.title+'》，共 '+sheet.questions.length+' 题。等用户主动发送答案后再批改。'}],_meta:{'openai/outputTemplate':uri}});
       }catch(e){return ok({isError:true,content:[{type:'text',text:e.message}]})}
     }
     default:return err(-32601,'Method not found');
