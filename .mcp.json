@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "quiz_draft": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/index.mjs"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

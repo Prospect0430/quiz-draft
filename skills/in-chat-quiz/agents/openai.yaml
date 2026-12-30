@@ -1,0 +1,12 @@
+interface:
+  display_name: 随堂点答
+  short_description: 在对话中点击选答、输入填空，核对后自己发送
+  default_prompt: 把刚才的学习内容做成一组互动练习，加一道有两个空的填空题。
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "quiz_draft"
+      description: "使用 show_quiz 在聊天里展示点选和打字填空的互动练习。"
+      transport: "stdio"

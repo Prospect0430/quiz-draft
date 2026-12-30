@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>随堂点答</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color-scheme:light dark}
+html,body{padding:0;margin:0;background:transparent}
+body{box-sizing:border-box;min-width:0}
+#loading{font-size:14px;padding:14px 4px;color:light-dark(#405056,#c9d1d3)}
+#mq-app {
+  --mq-ink:var(--color-text-primary,light-dark(#212526,#eceeee));--mq-muted:light-dark(#596369,#b5b9be);
+  --mq-paper:light-dark(#fff,#191919);--mq-line:light-dark(#dcdfe0,#414445);
+  --mq-hover:light-dark(#f4f6f7,#26292a);--mq-tone:light-dark(#10634f,#8de5c5);
+  --mq-soft:light-dark(#e5f4ef,#213931);--mq-inverse:light-dark(#fff,#14392e);
+  --mq-warn:light-dark(#8a510a,#f4c37e);
+  color:var(--mq-ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;
+  overflow-wrap:anywhere;container-type:inline-size;
+}
+#mq-app *{box-sizing:border-box}
+#mq-app [hidden]{display:none!important}
+#mq-app :is(h2,h3,p){margin:0;font:inherit;color:inherit}
+#mq-app :is(h2,h3){font-weight:600;font-size:16px}
+#mq-app .mq-paper{padding:4px 2px}
+#mq-app .mq-head,#mq-app .mq-row,#mq-app #mq-bottom{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mq-app .mq-head{padding:0 6px 0 2px;gap:14px;margin-bottom:15px}
+#mq-app #mq-guide{margin:-7px 0 14px 2px}
+#mq-app #mq-passage{white-space:pre-wrap;margin:0 0 18px;border-left:3px solid var(--mq-line);padding-left:12px}
+#mq-app #mq-pages{margin-bottom:14px}
+#mq-app :is(.mq-stem,.mq-option span,#mq-preview){white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+#mq-app #mq-preview{padding:10px;background:var(--mq-hover);border-radius:9px;font-size:14px}
+#mq-app .mq-option span:last-child{min-width:0}
+#mq-app #mq-progress,#mq-app .mq-status,#mq-app #mq-status{font-size:13px;color:var(--mq-muted);font-variant-numeric:tabular-nums}
+#mq-app .mq-item{margin-bottom:14px}
+#mq-app .mq-stem{font-weight:600;line-height:1.85;margin-bottom:7px;padding-left:2px}
+#mq-app .mq-ending{white-space:nowrap;display:inline-block;max-width:100%}
+#mq-app button{
+  color:inherit;background:transparent;font:inherit;border:0;padding:0;cursor:pointer;
+  border-radius:8px;touch-action:manipulation;vertical-align:baseline;
+}
+#mq-app button:disabled{cursor:default;opacity:.5}
+#mq-app .mq-blank{
+  display:inline-flex;align-items:baseline;justify-content:center;vertical-align:baseline;
+  padding:1px 0;margin:0 2px;line-height:1.8;white-space:nowrap;
+  font-weight:600;font-variant-numeric:tabular-nums;color:var(--mq-tone);background:var(--mq-soft);
+}
+#mq-app .mq-answer{display:inline-block;min-width:1.25em;text-align:center;letter-spacing:.04em}
+#mq-app .mq-answer:empty:before{content:'　';display:inline-block;width:1.1em;border-bottom:1px dashed currentColor;line-height:1.2}
+#mq-app .mq-blank[aria-expanded=true]{box-shadow:inset 0 0 0 1.5px var(--mq-tone)}
+#mq-app .mq-choices{display:grid;gap:1px}
+#mq-app .mq-option{
+  display:flex;gap:5px;align-items:baseline;width:fit-content;max-width:100%;text-align:left;
+  line-height:1.55;padding:4px 8px 4px 3px;border-radius:6px;
+}
+#mq-app .mq-letter{min-width:1.15em;flex:none;font-variant-numeric:tabular-nums}
+#mq-app .mq-option[aria-pressed=true]{background:var(--mq-soft);color:var(--mq-tone)}
+#mq-app .mq-option[aria-pressed=true] .mq-letter{font-weight:650}
+#mq-app .mq-option[aria-pressed=true]:after{content:'✓';margin-left:3px;font-weight:600}
+#mq-app .mq-tray{
+  display:flex;gap:5px;width:fit-content;max-width:100%;flex-wrap:wrap;
+  border:1px solid var(--mq-line);background:var(--mq-paper);border-radius:13px;
+  padding:6px;margin:5px 0 9px;box-shadow:0 3px 10px light-dark(#16272410,#0003)
+}
+#mq-app .mq-tray button,#mq-app .mq-row button,#mq-app .mq-entry{
+  display:inline-flex;align-items:center;justify-content:center;padding:7px 13px;min-height:40px;min-width:40px;
+  font-size:14px;font-weight:500;border:1px solid var(--mq-line);border-radius:9px;
+}
+#mq-app .mq-tray button[aria-pressed]{padding-inline:8px}
+#mq-app .mq-tray .mq-done{color:var(--mq-tone);border-color:transparent;padding-inline:9px}
+#mq-app .mq-tray button[aria-pressed=true],#mq-app button.mq-primary{
+  background:var(--mq-tone);border-color:var(--mq-tone);color:var(--mq-inverse)
+}
+#mq-app #mq-bottom,#mq-app #mq-confirm{padding:15px 0 4px;border-top:1px solid var(--mq-line)}
+#mq-app #mq-bottom,#mq-app .mq-row{justify-content:space-between}
+#mq-app #mq-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#mq-app .mq-entry b{color:var(--mq-tone);font-weight:600;margin-left:9px}
+#mq-app .mq-entry .mq-empty,#mq-app #mq-missing{color:var(--mq-warn)}
+#mq-app #mq-missing:not(:empty){margin-bottom:13px;font-size:14px}
+#mq-app #mq-status:not(:empty){margin-top:10px}
+@media(hover:hover){
+  #mq-app .mq-option[aria-pressed=false]:hover{background:var(--mq-hover)}
+  #mq-app .mq-blank:hover{box-shadow:inset 0 0 0 1px var(--mq-tone)}
+  #mq-app :is(.mq-row,.mq-tray) button:not(:disabled):hover,#mq-app .mq-entry:hover{border-color:var(--mq-tone)}
+}
+@media(pointer:coarse){
+  #mq-app .mq-option,#mq-app .mq-tray button,#mq-app .mq-row button,#mq-app .mq-entry{min-width:44px;min-height:44px}
+  #mq-app .mq-option{padding-block:10px}
+  #mq-app .mq-blank{padding-block:9px}
+}
+@container (max-width:390px){
+  #mq-app .mq-head{padding-right:0}
+  #mq-app .mq-row .mq-row button{flex:1}
+}
+
+#mq-app .mq-head{justify-content:space-between;gap:6px;padding-inline:2px}
+#mq-app .mq-choices.brief{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#mq-app .mq-choices.brief .mq-option{width:100%}
+#mq-app .mq-item+.mq-item{border-top:1px solid var(--mq-line);padding-top:13px}
+#mq-app #mq-bottom{padding:11px 0 3px}
+#mq-app #mq-pages{margin:0 0 10px}
+#mq-app #mq-confirm{padding:8px 0 0;border-top:0}
+#mq-app #mq-progress{white-space:nowrap}
+#mq-app #mq-preview{white-space:pre-wrap;word-break:normal}
+#mq-app #mq-status{margin:6px 0 3px}
+#mq-app .mq-row button#mq-map{padding-inline:10px;color:var(--mq-tone);background:none;border-color:var(--mq-line)}
+#mq-app #mq-fill{font-size:15px;font-weight:550}
+#mq-app #mq-sumtext{margin-bottom:8px}
+#mq-app .mq-blank:focus-visible,#mq-app button:focus-visible{outline:2px solid var(--mq-tone);outline-offset:2px}
+@container (max-width:340px){#mq-app .mq-choices.brief{gap:4px}}
+
+#mq-app{
+  --mq-tone:light-dark(#5235c5,#c7bbff);--mq-inverse:light-dark(#fff,#241653);
+  --mq-soft:light-dark(#f0edff,#332b4b);--mq-warn:light-dark(#945107,#ffd389);
+  --mq-line:light-dark(#e0e2e8,#393b41);
+}
+#mq-app .mq-paper{padding:6px 5px 4px}
+#mq-app .mq-head{margin-bottom:9px;align-items:baseline}
+#mq-app #mq-title{font-size:17px;line-height:1.4}
+#mq-app .mq-track{height:4px;border-radius:8px;background:var(--mq-line);overflow:hidden}
+#mq-app #mq-bar{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4e78ff,#8955f4 70%,#c958dd)}
+#mq-app #mq-guide{margin:9px 0 13px 2px}
+#mq-app .mq-item{display:flow-root;margin-bottom:13px}
+#mq-app .mq-stem{line-height:1.9;font-weight:550;clear:none}
+#mq-app .mq-kind{font-weight:500;font-size:12px;color:var(--mq-tone);background:var(--mq-soft);padding:3px 6px;border-radius:5px;margin-right:7px;white-space:nowrap}
+#mq-app .mq-flag{display:grid;place-items:center;float:right;margin-left:6px;width:32px;height:32px;color:var(--mq-muted)}
+#mq-app .mq-flag svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+#mq-app .mq-flag[aria-pressed=true],#mq-app .mq-flagged{color:var(--mq-warn)}
+#mq-app .mq-flag[aria-pressed=true] svg{fill:currentColor}
+#mq-app .mq-flag:hover{background:var(--mq-hover)}
+#mq-app .mq-tray,#mq-app .mq-choices{clear:both}
+#mq-app .mq-tray{margin:7px 0 10px;gap:5px;border-radius:14px;max-width:100%}
+#mq-app .mq-tray .mq-clear{border:0;padding-inline:5px;font-size:13px;min-width:36px;color:var(--mq-muted)}
+#mq-app .mq-tray .mq-done{padding-inline:7px}
+#mq-app .mq-blank{min-width:52px}
+#mq-app .mq-choices{gap:4px}
+#mq-app .mq-option{width:100%;padding:6px 9px 6px 5px;gap:9px;border-radius:9px;align-items:baseline;font-size:15px}
+#mq-app .mq-option[aria-pressed=true]:after{margin-left:auto;padding-left:2px}
+#mq-app .mq-letter{display:inline-block;flex:none;min-width:23px;line-height:22px;text-align:center;border:1px solid var(--mq-line);border-radius:7px;color:var(--mq-muted);font-size:13px}
+#mq-app .mq-option[aria-pressed=true] .mq-letter{background:var(--mq-tone);color:var(--mq-inverse);border-color:transparent}
+#mq-app .mq-inputwrap{max-width:100%;white-space:nowrap;display:inline-flex;align-items:baseline;vertical-align:baseline;gap:1px;margin:3px 2px;padding:0 3px;background:var(--mq-soft);border-radius:8px;color:var(--mq-tone);font-weight:500}
+#mq-app .mq-inputwrap:focus-within{outline:2px solid var(--mq-tone);outline-offset:1px}
+#mq-app .mq-input{max-width:min(69cqw,34em);width:7em;font:inherit;line-height:1.55;padding:4px 1px;border:0;outline:none;color:var(--mq-ink);background:none;min-width:0;text-align:center}
+#mq-app .mq-input::placeholder{color:var(--mq-muted);font-size:13px}
+#mq-app .mq-filters{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+#mq-app .mq-filters button{padding:6px 12px;border-radius:20px;font-size:14px;border:1px solid var(--mq-line);font-weight:500}
+#mq-app .mq-filters button[aria-pressed=true]{background:var(--mq-soft);border-color:var(--mq-tone);color:var(--mq-tone)}
+#mq-app #mq-summary{gap:7px;align-items:flex-start;margin:9px 0 16px}
+#mq-app .mq-entry{gap:5px;max-width:100%;font-size:14px;padding:7px 10px;white-space:normal}
+#mq-app .mq-entry b{font-weight:550;max-width:15em;min-width:0;overflow-wrap:anywhere;margin:0}
+#mq-app .mq-entry .mq-flagged{font-size:12px}
+#mq-app #mq-preview{line-height:1.8;max-height:168px;overflow:auto;border:1px solid var(--mq-line);font-variant-numeric:tabular-nums}
+#mq-app .mq-primary:not(:disabled){background:linear-gradient(115deg,#485bdf,#733bd0);color:white;border-color:transparent}
+#mq-app #mq-fill:disabled{opacity:.64}
+#mq-app #mq-fill,#mq-app #mq-map{padding:8px 14px}
+#mq-app #mq-status{margin-top:7px}
+#mq-app #mq-pages{border-top:1px solid var(--mq-line);padding-top:10px}
+@container(max-width:450px){
+  #mq-app .mq-paper{padding-inline:3px}
+  #mq-app .mq-choices.brief{gap:3px 5px}
+  #mq-app .mq-filters button{font-size:13px;padding-inline:8px}
+}
+@container(max-width:310px){#mq-app .mq-choices.brief{grid-template-columns:1fr}}
+@media(pointer:coarse){#mq-app .mq-flag{width:40px;height:40px}#mq-app .mq-input{padding-block:8px}}
+@media(prefers-reduced-motion:no-preference){#mq-app #mq-bar{transition:width .18s ease-out}}
+
+</style>
+</head>
+<body>
+<div id="loading" role="status">正在连接随堂点答…</div>
+<div id="mq-app" hidden>
+  <main class="mq-paper" aria-labelledby="mq-title">
+    <header class="mq-head"><h2 id="mq-title"></h2><span id="mq-progress" aria-live="polite"></span></header>
+    <div class="mq-track" aria-hidden="true"><div id="mq-bar"></div></div>
+    <p id="mq-guide" class="mq-status">点击括号或选项作答，填空可直接输入。</p>
+    <div id="mq-passage" hidden></div>
+    <div id="mq-list"></div>
+    <nav id="mq-pages" class="mq-row" aria-label="试卷翻页" hidden>
+      <button type="button" id="mq-prev">上一页</button>
+      <span class="mq-status" id="mq-page" aria-live="polite"></span>
+      <button type="button" id="mq-next">下一页</button>
+    </nav>
+    <section id="mq-confirm" aria-label="查看全卷" hidden>
+      <div class="mq-filters" role="group" aria-label="筛选题目">
+        <button id="mq-every" type="button"></button>
+        <button id="mq-todo" type="button"></button>
+        <button id="mq-reviewing" type="button"></button>
+      </div>
+      <p id="mq-filter-note" class="mq-status"></p>
+      <div id="mq-summary"></div>
+      <p id="mq-sumtext" class="mq-status"></p>
+      <p id="mq-preview"></p>
+    </section>
+    <footer id="mq-bottom" class="mq-row">
+      <button type="button" id="mq-map">查看全卷</button>
+      <button type="button" class="mq-primary" id="mq-fill" disabled>填入输入框</button>
+    </footer>
+    <p id="mq-status" role="status"></p>
+  </main>
+</div>
+<script>
+(()=>{
+  'use strict'
+  const root=document.getElementById('mq-app')
+  const loading=document.getElementById('loading')
+  const get=name=>root.querySelector('#mq-'+name)
+  const host=window.parent
+  let started=false,origin='*',msgId=0,canDraft=false,disposed=false,rendered=false
+  let lastSize='',frame=0
+  const waiting=new Map()
+  function post(envelope){
+    if(disposed||host===window)return
+    host.postMessage({jsonrpc:'2.0',...envelope},origin)
+  }
+  function request(method,params){
+    return new Promise((resolve,reject)=>{
+      const id=++msgId
+      const timer=setTimeout(()=>{waiting.delete(id);reject(new Error('timeout'))},12000)
+      waiting.set(id,{resolve,reject,timer})
+      post({id,method,params})
+    })
+  }
+  function resize(){
+    if(!started||disposed||frame)return
+    frame=requestAnimationFrame(()=>{
+      frame=0
+      const height=Math.ceil(document.body.getBoundingClientRect().height)
+      const width=document.documentElement.clientWidth
+      const size=width+'x'+height
+      if(height>0&&size!==lastSize){lastSize=size;post({method:'ui/notifications/size-changed',params:{width,height}})}
+    })
+  }
+  function theme(ctx){
+    if(ctx?.theme==='light'||ctx?.theme==='dark')document.documentElement.style.colorScheme=ctx.theme
+    const v=ctx?.styles?.variables?.['--color-text-primary']
+    if(typeof v==='string'&&CSS.supports('color',v))document.documentElement.style.setProperty('--color-text-primary',v)
+    if(ctx?.safeAreaInsets)for(const k of ['top','right','bottom','left']){
+      const n=ctx.safeAreaInsets[k]
+      if(Number.isFinite(n)&&n>=0)document.body.style.setProperty('padding-'+k,Math.min(n,120)+'px')
+    }
+    resize()
+  }
+  function say(t){loading.textContent=t;resize()}
+  function receive(e){
+    if(disposed||e.source!==host||host===window||(origin!=='*'&&e.origin!==origin))return
+    let m=e.data
+    if(!m||m.jsonrpc!=='2.0')return
+    if(!m.method&&waiting.has(m.id)){
+      const job=waiting.get(m.id)
+      waiting.delete(m.id);clearTimeout(job.timer)
+      if(m.error||!m.result||m.result.isError){job.reject(new Error('rejected'));return}
+      if(!started&&e.origin&&e.origin!=='null')origin=e.origin
+      job.resolve(m.result)
+      return
+    }
+    if(!started)return
+    if(m.method==='ui/notifications/host-context-changed')theme(m.params)
+    if(m.method==='ui/notifications/tool-cancelled'&&!rendered)say('本次出题已取消。')
+    if(m.method==='ui/notifications/tool-result'&&!rendered){
+      const sheet=m.params?.structuredContent
+      if(m.params?.isError||!sheet||!Array.isArray(sheet.questions)||!sheet.questions.length){
+        say('没有收到完整题目，请重新出题。');return
+      }
+      rendered=true
+      try{mount(sheet);loading.hidden=true;root.hidden=false;resize()}catch{
+        rendered=false;root.hidden=true;loading.hidden=false;say('题目格式有误，请重新出题。')
+      }
+    }
+    if(m.method==='ui/resource-teardown'){
+      post({id:m.id,result:{}})
+      disposed=true
+      window.removeEventListener('message',receive)
+      root.replaceChildren()
+      for(const p of waiting.values())clearTimeout(p.timer)
+      waiting.clear()
+    }
+  }
+  if(host===window){say('请在 ChatGPT 桌面客户端中使用随堂点答。');return}
+  window.addEventListener('message',receive)
+  if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(document.body)
+    request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'quiz-draft',version:'1.1.0'},appCapabilities:{availableDisplayModes:['inline']}}).then(result=>{
+    const cap=result.hostCapabilities||{}
+    const ext=cap.experimental?.['openai/message']
+    const version=String(result.hostInfo?.version||'').match(/^(\d+)\.(\d+)\.(\d+)/)
+    const old=version&&Number(version[1])===26&&(Number(version[2])<928||
+      Number(version[2])===928&&Number(version[3])<20710)
+    canDraft=!!(ext&&typeof ext==='object'&&!old&&cap.message?.text!==false)
+    started=true
+    theme(result.hostContext)
+    say('正在接收题目…')
+    post({method:'ui/notifications/initialized',params:{}})
+    setTimeout(()=>{if(!rendered&&!disposed)say('未收到试卷数据，请在对话中重新调用随堂点答。')},40000)
+  }).catch(()=>say('客户端未连接到答题组件，未写入任何内容。'))
+  function mount(sheet){
+  const data=sheet.questions.map(q=>[q.number,q.type,q.stem,q.options])
+  get('title').textContent=sheet.title
+  const mixed=new Set(data.map(r=>r[1])).size>1
+  const hasText=data.some(q=>q[1]==='填空')
+  get('guide').textContent=(mixed?'':data[0][1]+'题 · ')+(hasText?(mixed?'点击选项或直接填空。':'点空格输入答案。'):'点击括号或选项，再点一次可取消。')+'点书签标记待复习。'
+  get('passage').textContent=sheet.passage||''
+  const pageSize=data.length<=4?data.length:data.length%3===0?3:4
+  const pages=Math.ceil(data.length/pageSize)
+  let current=0,inserted='',uncertain=false
+  const make=(tag,cls,txt)=>{
+    const e=document.createElement(tag)
+    if(cls)e.className=cls
+    if(txt!==undefined)e.textContent=txt
+    return e
+  }
+  const button=(cls,txt,click)=>{
+    const b=make('button',cls,txt)
+    b.type='button'
+    b.addEventListener('click',click)
+    return b
+  }
+  const items=[]
+  let open=null,busy=false
+  const key=(q,i)=>q.type==='判断'?q.opts[i]:String.fromCharCode(65+i)
+  const value=x=>x.value.trim()
+  const marked=q=>q.flag.getAttribute('aria-pressed')==='true'
+  const typed=q=>q.inputs.some(x=>value(x)!=='')
+  const filled=q=>q.inputs.length?q.inputs.every(x=>value(x)!==''):q.chosen.size>0
+  const hasAny=q=>q.inputs.length?typed(q):q.chosen.size>0
+  const quote=s=>'「'+s.replace(/[\\「」]/gu,c=>'\\'+c)+'」'
+  const answer=q=>q.inputs.length?q.inputs.map(x=>value(x)?quote(value(x)):'-').join('/'):q.opts.map((_,i)=>q.chosen.has(i)?key(q,i):'').join('')
+  function focusItem(q,expand=false){
+    if(q.inputs.length){
+      const input=q.inputs.find(x=>!value(x))||q.inputs[0]
+      input.focus({preventScroll:true})
+    }else{
+      q.blank.focus({preventScroll:true})
+      if(expand)show(q)
+    }
+  }
+  function page(index,focus=false){
+    close(false)
+    current=Math.max(0,Math.min(index,pages-1))
+    items.forEach(q=>q.wrap.hidden=q.page!==current)
+    get('page').textContent='第 '+(current+1)+' / '+pages+' 页'
+    get('prev').disabled=current===0
+    get('next').disabled=current===pages-1
+    get('pages').hidden=pages===1
+    get('passage').hidden=!sheet.passage
+    if(focus){
+      items[current*pageSize].wrap.focus({preventScroll:true})
+      root.scrollIntoView({block:'start'})
+    }
+  }
+  get('prev').onclick=()=>page(current-1,true)
+  get('next').onclick=()=>page(current+1,true)
+  function align(){
+    if(!open)return
+    const {wrap,blank,tray}=open
+    tray.style.marginLeft='0px'
+    const a=blank.getBoundingClientRect(),w=wrap.getBoundingClientRect()
+    const offset=a.left-w.left+(a.width-tray.offsetWidth)/2
+    tray.style.marginLeft=Math.max(0,Math.min(offset,w.width-tray.offsetWidth))+'px'
+  }
+  function close(focus){
+    if(!open)return
+    const q=open
+    open=null
+    q.tray.hidden=true
+    q.blank.setAttribute('aria-expanded','false')
+    if(focus)q.blank.focus({preventScroll:true})
+  }
+  function show(q){
+    if(busy)return
+    if(!get('confirm').hidden)return
+    const same=open===q
+    close(false)
+    if(same)return
+    open=q
+    q.tray.hidden=false
+    q.blank.setAttribute('aria-expanded','true')
+    align()
+  }
+  function refresh(q){
+    if(q.inputs.length){update();return}
+    const a=answer(q)
+    q.label.textContent=a
+    q.blank.setAttribute('aria-label','第'+q.n+'题，'+q.type+'，'+(a||'未答')+'，展开或收起选项')
+    q.lines.forEach((line,i)=>{
+      const state=String(q.chosen.has(i))
+      line.setAttribute('aria-pressed',state)
+      q.keys[i].setAttribute('aria-pressed',state)
+    })
+    q.clear.disabled=!q.chosen.size
+    update()
+    align()
+  }
+  function choose(q,i){
+    if(busy)return
+    if(!get('confirm').hidden)return
+    if(open&&open!==q)close(false)
+    const remove=q.chosen.has(i)
+    if(q.type!=='多选')q.chosen.clear()
+    if(remove)q.chosen.delete(i)
+    else q.chosen.add(i)
+    refresh(q)
+  }
+  function makeFlag(q){
+    const flag=button('mq-flag','',()=>{
+      if(busy)return
+      const state=!marked(q)
+      flag.setAttribute('aria-pressed',String(state))
+      flag.title=state?'取消待复习':'标记待复习'
+    })
+    flag.setAttribute('aria-pressed','false')
+    flag.setAttribute('aria-label','第'+q.n+'题，标记待复习')
+    flag.title='标记待复习'
+    const ns='http://www.w3.org/2000/svg'
+    const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+    svg.setAttribute('viewBox','0 0 24 24')
+    svg.setAttribute('aria-hidden','true')
+    path.setAttribute('d','M6 3.5h12a1.35 1.35 0 0 1 1.35 1.35V21L12 16.55 4.65 21V4.85A1.35 1.35 0 0 1 6 3.5Z')
+    svg.append(path);flag.append(svg);return flag
+  }
+  function partsOf(stem,free){
+    const marks=free?/（[ \t　]*）|\([ \t　]*\)|_{2,}|＿{2,}/gu:/（[ \t　]*）|\([ \t　]*\)/u
+    if(free&&marks.test(stem))return stem.split(marks)
+    if(!free){
+      const slot=stem.match(marks)
+      if(slot)return [stem.slice(0,slot.index),stem.slice(slot.index+slot[0].length)]
+    }
+    const base=stem.replace(/[。！？.?!]$/u,'')
+    return [base,stem.slice(base.length)||'。']
+  }
+  function makeText(q,j,total){
+    const holder=make('span','mq-inputwrap'),x=make('input','mq-input')
+    x.type='text';x.maxLength=160;x.autocomplete='off';x.spellcheck=false
+    x.setAttribute('autocorrect','off')
+    x.setAttribute('autocapitalize','off')
+    x.setAttribute('aria-label','第'+q.n+'题，第'+(j+1)+'空，共'+total+'空，最多160个字符')
+    x.placeholder=total>1?'第 '+(j+1)+' 空':'输入答案'
+    x.addEventListener('focus',()=>close(false))
+    x.addEventListener('compositionstart',()=>{composing.add(x);update()})
+    x.addEventListener('compositionend',()=>{composing.delete(x);update()})
+    x.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){
+        e.preventDefault();e.stopPropagation()
+        if(q.inputs[j+1])q.inputs[j+1].focus()
+      }
+    })
+    x.addEventListener('input',()=>{
+      const size=Array.from(x.value).reduce((w,c)=>w+(c.codePointAt(0)>127?1:.6),0)
+      x.style.width=Math.max(6,Math.min(34,size+1.8))+'em'
+      update();resize()
+    })
+    holder.append('（',x,'）');q.inputs.push(x);return holder
+  }
+  const composing=new Set()
+  let filter='every'
+  for(const [n,type,stem,opts] of data){
+    const wrap=make('section','mq-item')
+    wrap.tabIndex=-1
+    wrap.setAttribute('aria-label','第'+n+'题，'+type)
+    const free=type==='填空',parts=partsOf(stem,free)
+    const title=make('div','mq-stem')
+    if(mixed)title.append(make('span','mq-kind',type))
+    title.append(n+'. '+parts[0])
+    const q={n,type,stem,opts,wrap,keys:[],lines:[],inputs:[],chosen:new Set(),page:Math.floor(items.length/pageSize)}
+    q.flag=makeFlag(q)
+    items.push(q)
+    wrap.append(q.flag,title)
+    if(free){
+      for(let j=0;j<parts.length-1;j++)title.append(makeText(q,j,parts.length-1),parts[j+1])
+    }else{
+      const blank=q.blank=button('mq-blank',undefined,()=>show(q))
+      const label=q.label=make('span','mq-answer')
+      const tray=q.tray=make('div','mq-tray')
+      const choices=make('div','mq-choices'+(opts.every(o=>Array.from(o).length<=10)?' brief':''))
+      tray.id=root.id+'-picker-'+n
+      tray.hidden=true
+      tray.setAttribute('role','group')
+      tray.setAttribute('aria-label','第'+n+'题'+type+'快捷选择')
+      blank.setAttribute('aria-controls',tray.id)
+      blank.setAttribute('aria-expanded','false')
+      blank.append('（',label,'）')
+      const suffix=make('span','mq-ending')
+      suffix.append(blank);title.append(suffix,parts[1])
+      opts.forEach((text,i)=>{
+        const k=key(q,i)
+        const btn=button('',k,()=>choose(q,i))
+        btn.setAttribute('aria-label',type==='判断'?text:k+'. '+text)
+        const line=button('mq-option',undefined,()=>choose(q,i))
+        if(type!=='判断')line.append(make('span','mq-letter',k))
+        line.append(make('span','',text))
+        q.keys.push(btn);q.lines.push(line);tray.append(btn);choices.append(line)
+      })
+      q.clear=button('mq-clear','清空',()=>{if(!busy){q.chosen.clear();refresh(q);q.blank.focus({preventScroll:true})}})
+      q.clear.setAttribute('aria-label','清空第'+n+'题')
+      if(type==='多选')tray.append(q.clear)
+      tray.append(button('mq-done','收起',()=>close(true)))
+      wrap.append(tray,choices)
+    }
+    get('list').append(wrap)
+  }
+  items.forEach(refresh)
+  page(0)
+  if(typeof ResizeObserver==='function')new ResizeObserver(align).observe(get('list'))
+  document.addEventListener('click',e=>{if(open&&!open.wrap.contains(e.target))close(false)},true)
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&open){e.preventDefault();close(true);return}
+    if(!open||busy||e.isComposing||e.repeat||e.altKey||e.ctrlKey||e.metaKey||
+       !open.wrap.contains(e.target)||e.target.tagName==='INPUT'||open.type==='判断')return
+    if(/^[a-h]$/i.test(e.key)){
+      const i=e.key.toUpperCase().charCodeAt(0)-65
+      if(i<open.opts.length){e.preventDefault();choose(open,i)}
+    }
+  })
+  function compact(){
+    return items.map(q=>q.n+'.'+(answer(q)||'-')).join(' ')
+  }
+  function update(){
+    const n=items.filter(filled).length
+    const any=items.some(hasAny)
+    const same=inserted&&inserted===compact()
+    const btn=get('fill')
+    btn.disabled=busy||!any||!canDraft||!!same||uncertain||composing.size>0
+    btn.textContent=same?'已填入':busy?'正在填入…':'填入输入框'
+    get('map').disabled=busy
+    get('progress').textContent='已答 '+n+' / '+items.length
+    get('bar').style.width=(100*n/items.length)+'%'
+    get('status').textContent=!canDraft?'客户端未提供可编辑草稿，已停用填入。未发送答案。':
+      uncertain?'未收到确认，请先检查输入框。不会自动重试。':
+      same?'草稿已填入。请检查后自行发送。':
+      inserted?'已改答案。再次填入前，请先清除输入框中的旧答案。':
+      !any?'答案只暂存在这张题卡，填入后由你发送。':
+      (n===items.length?'已全部作答':'还有 '+(items.length-n)+' 题未完成，空缺记为 -')+'。填入后由你发送。'
+    for(const x of root.querySelectorAll('.mq-input'))if(x.readOnly!==busy)x.readOnly=busy
+  }
+  function drawSummary(){
+    const groups={every:items,todo:items.filter(q=>!filled(q)),reviewing:items.filter(marked)}
+    const labels={every:'全部',todo:'未完成',reviewing:'待复习'}
+    for(const key of Object.keys(groups)){
+      get(key).textContent=labels[key]+' '+groups[key].length
+      get(key).setAttribute('aria-pressed',String(key===filter))
+    }
+    get('summary').replaceChildren()
+    for(const item of groups[filter]){
+      const chip=button('mq-entry',item.n+'.',()=>map(false,item))
+      const v=!hasAny(item)?'未答':!filled(item)?'未填完':answer(item)
+      const preview=Array.from(v)
+      chip.append(make('b',filled(item)?'':'mq-empty',preview.length>14?preview.slice(0,13).join('')+'…':v))
+      if(marked(item))chip.append(make('span','mq-flagged','★'))
+      chip.setAttribute('aria-label','第'+item.n+'题，'+v+(marked(item)?'，待复习':'')+'，返回修改')
+      chip.title=v
+      get('summary').append(chip)
+    }
+    get('filter-note').textContent=groups[filter].length?'点击题号可以返回修改。':filter==='todo'?'已全部完成。':'还没有标记待复习的题目。'
+    get('sumtext').textContent='整卷草稿预览'
+    get('preview').textContent=compact()
+  }
+  for(const key of ['every','todo','reviewing'])get(key).onclick=()=>{filter=key;drawSummary()}
+  function map(on,q){
+    if(busy)return
+    close(false)
+    get('list').hidden=get('guide').hidden=on
+    get('confirm').hidden=!on
+    get('map').textContent=on?'返回做题':'查看全卷'
+    if(!on){
+      page(q?q.page:current)
+      if(q){focusItem(q,true);q.wrap.scrollIntoView({block:'nearest'})}
+      return
+    }
+    get('pages').hidden=get('passage').hidden=true
+    filter='every';drawSummary()
+    root.scrollIntoView({block:'start'})
+  }
+  get('map').onclick=()=>map(get('confirm').hidden)
+  get('fill').onclick=async ev=>{
+    if(!ev.isTrusted||busy||!canDraft||disposed||uncertain||get('fill').disabled)return
+    const text=compact()
+    if(!items.some(hasAny)||composing.size||inserted===text)return
+    close(false)
+    busy=true;update()
+    try{
+      const result=await request('ui/message',{
+        role:'user',content:[{type:'text',text}],
+        _meta:{'openai/message':{target:'active',send:false}}
+      })
+      if(disposed)return
+      if(result.cancelled||result.canceled||result.accepted===false)throw new Error('rejected')
+      inserted=text;busy=false;update()
+    }catch(err){
+      if(disposed)return
+      busy=false;uncertain=err.message==='timeout';update()
+      if(!uncertain)get('status').textContent='客户端未确认填入，请检查输入框。答案保留在此，未自动发送。'
+    }
+  }
+  update()
+  }
+})()
+</script>
+</body>
+</html>
